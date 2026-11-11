@@ -17,6 +17,7 @@ description: 给现有网站或应用接入一人付（opcpay）的支付宝套�
 
 - 套餐来自 `/product`；由服务端登录身份确定稳定的 `user_id`，不接受客户端指定用户、价格或扣减量。
 - 购买前持久化业务编号、SKU、用户与回跳 URL；`purchase` 的重复请求使用全部相同参数。购买链接是入口，`READY`、回跳和扫码均不能标记某一笔已付款。
+- 如需展示某笔订单支付状态，确认 `capabilities.transaction_query=true` 后以原用户和购买业务编号调用 `transactionQuery({user_id,idempotency_key})`；只认返回的验签状态并展示 `checked_at`，`UNKNOWN`保留待确认，至少15秒轮询。购买入口记录或回跳不是付款证据，支付状态也不替代权益/核销校验。
 - 返回后查询 `access`。买断/时长包只在 `decision=ALLOW` 且 `access_granted=true` 时开放服务。
 - 次数/积分必须正式 `consume`。余额足够不是交付凭证；仅在 `SUCCEEDED`、`confirmed=true`、请求号/数量/单位一致时确认核销。
 - 操作编号必须在写请求前持久化。`UNKNOWN`、超时、进程重启后查询原 `consumption`，或用同编号和原参数恢复 `consume`；不换号再扣。已确认扣减但交付失败时仅恢复交付。

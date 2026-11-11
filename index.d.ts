@@ -22,6 +22,17 @@ export type Lookup = {
     "user_id": string;
     "idempotency_key": string;
 };
+export type TransactionStatus = {
+    project_id: string;
+    user_id: string;
+    idempotency_key: string;
+    status: "PAID" | "PENDING" | "REFUNDED" | "UNKNOWN";
+    trade_no: string | null;
+    checked_at: string | null;
+    status_source: string | null;
+    created_at: string;
+    fetched_at: string;
+};
 export type ConsumeBody = {
     "user_id": string;
     "idempotency_key": string;
@@ -294,8 +305,9 @@ export class opcpay {
     rotateWebhook(): Promise<WebhookSecret>;
     events(options?: EventListOptions): Promise<EventList>;
     retryEvent(id: string): Promise<Queued>;
+    /** Latest verified background observation; checked_at may be null or stale. */
+    transactionQuery(body: Lookup): Promise<TransactionStatus>;
     /** Not available in the current service: rejects with HTTP 501. */
-    transactionQuery(body: unknown): Promise<never>;
     transactions(body?: unknown): Promise<never>;
     refund(body: unknown): Promise<never>;
     refundQuery(body: unknown): Promise<never>;

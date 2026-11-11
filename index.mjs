@@ -37,8 +37,9 @@ export class opcpay {
   rotateWebhook(){return this.request('/webhook/rotate',{})}
   events(options={}){return this.request('/events/list',options)}
   retryEvent(id){return this.request('/events/'+encodeURIComponent(id)+'/retry',{})}
-  // Provider-dependent routes return 501 until capabilities reports availability.
+  // Read the latest verified background payment observation (not a live forced query).
   transactionQuery(body){return this.request('/transactions/query',body)}
+  // Remaining reserved routes return 501 until capabilities reports availability.
   transactions(body={}){return this.request('/transactions/list',body)}
   refund(body){return this.request('/refunds',body)}
   refundQuery(body){return this.request('/refunds/query',body)}

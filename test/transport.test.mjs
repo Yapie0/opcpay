@@ -27,7 +27,7 @@ test('实际 TLS 连接验证全部 19 个方法、HTTP 异常、超时、重定
       if (req.url === '/gateway') { res.writeHead(502, { 'content-type': 'text/html' }); return res.end('<html>private gateway diagnostics</html>'); }
       if (req.url === '/malformed') return res.end('{');
       if (req.url === '/null') return res.end('null');
-      const status = req.url === '/unauthorized' ? 401 : req.url === '/limited' ? 429 : /^\/(transactions|refunds|bills)/.test(req.url) ? 501 : 200;
+      const status = req.url === '/unauthorized' ? 401 : req.url === '/limited' ? 429 : (req.url !== '/transactions/query' && /^\/(transactions|refunds|bills)/.test(req.url)) ? 501 : 200;
       res.writeHead(status);
       if (status !== 200) return res.end(JSON.stringify({ error: 'API rejected request', error_code: status === 401 ? 'INVALID_API_KEY' : status === 429 ? 'RATE_LIMITED' : 'CAPABILITY_NOT_AVAILABLE', retryable: status === 429 }));
       res.end(JSON.stringify({ path: req.url, method: req.method, body: raw ? JSON.parse(raw) : null, authorized: req.headers.authorization === 'Bearer transport-fixture-only' }));

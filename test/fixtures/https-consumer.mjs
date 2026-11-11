@@ -8,6 +8,7 @@ const cases = [
   ['capabilities', [], '/capabilities', 'GET'], ['product', [], '/product', 'GET'],
   ['access', [user, 2], '/access', 'POST', { user_id: user, amount: 2 }],
   ['purchase', [{ userId: user, idempotencyKey: id, skuId: 'sku', callbackURL: 'https://merchant.invalid/return' }], '/purchase', 'POST', { user_id: user, idempotency_key: id, sku_id: 'sku', callback_url: 'https://merchant.invalid/return' }],
+  ['transactionQuery', [{user_id:user,idempotency_key:id}], '/transactions/query', 'POST', {user_id:user,idempotency_key:id}],
   ['purchaseQuery', [user, id], '/purchase/query', 'POST', { user_id: user, idempotency_key: id }],
   ['purchases', [lists], '/purchases/list', 'POST', lists],
   ['consume', [{ userId: user, idempotencyKey: id, amount: 2, reason: 'report' }], '/consume', 'POST', { user_id: user, idempotency_key: id, amount: 2, reason: 'report' }],
@@ -22,7 +23,7 @@ for (const [method, args, path, verb, body] of cases) {
   const result = await client[method](...args);
   assert.deepEqual(result, { path, method: verb, body: body ?? null, authorized: true });
 }
-for (const method of ['transactionQuery', 'transactions', 'refund', 'refundQuery', 'bills']) {
+for (const method of ['transactions', 'refund', 'refundQuery', 'bills']) {
   await assert.rejects(() => client[method]({ fixture: true }), e => e instanceof opcpayError && e.status === 501 && e.code === 'CAPABILITY_NOT_AVAILABLE');
 }
 for (const [path, status, code, retryable] of [
@@ -36,4 +37,4 @@ await assert.rejects(() => client.request('/disconnect'));
 const originalTimeout = AbortSignal.timeout;
 AbortSignal.timeout = ms => { assert.equal(ms, 60000); return originalTimeout(80); };
 try { await assert.rejects(() => client.request('/slow')); } finally { AbortSignal.timeout = originalTimeout; }
-console.log(JSON.stringify({ sdkMethods: cases.length + 5, transportFailures: 8 }));
+console.log(JSON.stringify({ sdkMethods: cases.length + 4, transportFailures: 8 }));

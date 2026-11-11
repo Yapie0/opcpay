@@ -1,7 +1,7 @@
 {
   "name": "opcpay",
-  "version": "0.3.4",
-  "description": "一人公司快捷收款接入，支持支付宝，由支付宝管理次数与积分权益",
+  "version": "0.3.5",
+  "description": "一人付：面向个人开发者和企业的支付宝支付接入，支持权益核销与订单支付状态查询",
   "type": "module",
   "main": "./index.mjs",
   "exports": {
@@ -16,7 +16,9 @@
     "index.d.ts",
     "README.md",
     "skills/",
-    "scripts/install-skill.mjs"
+    "scripts/install-skill.mjs",
+    "docs/transaction-status.md",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=18"

@@ -39,6 +39,17 @@ const purchase = await pay.purchase({
 
 将返回的 `purchase_url` 展示为链接或二维码，引导用户通过支付宝购买。
 
+**查询某笔订单是否已支付：**
+
+```js
+const transaction = await pay.transactionQuery({
+  user_id: '你的业务用户ID',
+  idempotency_key: '本次购买的业务编号',
+});
+```
+
+保存原用户及购买编号后查询，检查 `status` 和 `checked_at`。`PAID` 为已支付、`PENDING` 为待支付、`REFUNDED` 为已退款、`UNKNOWN` 为待确认；它读取后台最近核验结果，不强制实时查单，建议至少15秒间隔。不要把 `UNKNOWN` 当作未支付，仍按实际权益决定能否使用。[完整查询文档](transaction-status.md)。
+
 **查询权益：**
 
 ```js

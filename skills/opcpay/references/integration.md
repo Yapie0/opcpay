@@ -23,12 +23,15 @@ SDK 默认 Node.js >=18。零运行依赖；只读 CLI 可执行 `opcpay_api_key
 | 获取实际能力/套餐 | `capabilities()`、`product()` |
 | 购买入口 | `purchase({userId,idempotencyKey,skuId,callbackURL})` |
 | 恢复原购买入口 | `purchaseQuery(userId,idempotencyKey)`；结果是记录，原购买响应在 `response` 中 |
+| 查询订单支付状态 | `transactionQuery({user_id, idempotency_key})`，读取原购买编号的最近验签状态 |
 | 查询权益 | `access(userId, amount)` |
 | 次数/积分正式核销 | `consume({userId,idempotencyKey,amount,reason})` |
 | 查询原核销 | `consumption(userId,idempotencyKey)` |
 | 通知验签 | `verifyWebhook(rawBody,headers,secret)` |
 
-`purchaseQuery` 是购买入口记录，不是支付宝逐笔支付状态。普通复购不能靠余额增加反推某笔成交。`transactionQuery`、`transactions`、`refund`、`refundQuery`、`bills` 当前仅预留，服务返回501；微信尚未支持。
+`purchaseQuery` 是购买入口记录，不是支付宝逐笔支付状态。普通复购不能靠余额增加反推某笔成交。`transactionQuery` 已开放：先确认 `capabilities.transaction_query=true`，返回 `PAID/PENDING/REFUNDED/UNKNOWN`。读取后台最近验签结果，核对 `checked_at`，不能用 `fetched_at` 代替核验时间；建议至少15秒间隔。`UNKNOWN`不能当未支付，已支付也不能跳过实际权益/核销校验。新单通常约5秒开始后台查询，待付/未知监测48小时，已付每6小时至创建后30天监测退款；停止监测后保留最后状态，不代表实时状态。`transactions`、`refund`、`refundQuery`、`bills` 仍预留并返回501；微信尚未支持。
+
+完整参数、四状态与错误示例见[订单支付状态文档](https://github.com/Yapie0/opcpay/blob/main/docs/transaction-status.md)。
 
 数量套餐使用 `billing_mode=QUANTITY`，按 `quota_unit=COUNT/POINT` 区分次数/积分。买断 `ONE_TIME`、时长 `ONE_TIME_DURATION` 均查询访问决策；时长不自动续费。一次真实核销的 `amount`、`reason`、用户、商品与编号均须保存，失败恢复不能改原参数。示例统一每份报告消耗1个单位，真实项目按服务端规则计算。
 
